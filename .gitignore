@@ -24,3 +24,6 @@ agent/memory.json
 
 # Индекс эмбеддингов (lab4): пересобирается из docs, в git не нужен
 agent/index/
+
+# Заметки, которые создаёт MCP-инструмент add_note (lab5)
+agent/workspace/notes/
