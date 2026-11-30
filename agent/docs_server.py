@@ -9,7 +9,6 @@ from mcp.types import ToolAnnotations
 
 from rag import DOCS_DIR, WORKSPACE, keyword_search_docs
 
-
 mcp = MCPServer("docs", version="0.1.0")
 NOTES_DIR = WORKSPACE / "notes"
 READ_LIMIT = 4000
@@ -74,6 +73,50 @@ def add_note(title: str, text: str) -> str:
         raise ToolError("Не удалось сохранить заметку") from exc
 
     return f"Заметка сохранена: notes/{filename}"
+
+
+@mcp.resource("docs://index")
+def docs_index() -> str:
+    """Список документов WordMaster с первым заголовком каждого файла."""
+    entries = []
+    for file in sorted(DOCS_DIR.iterdir()):
+        if file.suffix.lower() not in {".md", ".txt"} or not file.is_file():
+            continue
+
+        path = safe_path(DOCS_DIR, file.name)
+        title = "(без заголовка)"
+        with path.open(encoding="utf-8") as doc:
+            for line in doc:
+                heading = re.match(r"^#{1,6}\s+(.+)$", line.strip())
+                if heading:
+                    title = heading.group(1).strip()
+                    break
+
+        entries.append(f"{file.name} — {title}")
+
+    return "\n".join(entries)
+
+
+@mcp.resource("docs://files/{name}")
+def doc_by_name(name: str) -> str:
+    """Полный текст одного документа WordMaster по имени файла."""
+    path = safe_path(DOCS_DIR, name)
+    if path.suffix.lower() not in {".md", ".txt"} or not path.is_file():
+        raise ValueError("Документ не найден. Укажи имя файла .md или .txt из docs/")
+
+    return path.read_text(encoding="utf-8")
+
+
+@mcp.prompt()
+def answer_with_sources(question: str) -> str:
+    """Подготовить ответ на вопрос по документации WordMaster со ссылками на файлы."""
+    return (
+        f"Вопрос пользователя: {question}\n\n"
+        "Сначала вызови search_docs по этому вопросу. "
+        "Отвечай только по найденным фрагментам документации WordMaster. "
+        "После каждого утверждения укажи имя файла в квадратных скобках, "
+        "например [security.md]. Если сведений недостаточно, прямо скажи об этом."
+    )
 
 
 if __name__ == "__main__":
