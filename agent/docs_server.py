@@ -1,5 +1,6 @@
 # agent/docs_server.py — Лаб. 5: MCP-сервер документации WordMaster
 
+import argparse
 import re
 from pathlib import Path
 
@@ -120,4 +121,16 @@ def answer_with_sources(question: str) -> str:
 
 
 if __name__ == "__main__":
-    mcp.run()
+    parser = argparse.ArgumentParser(description="MCP-сервер документации WordMaster")
+    parser.add_argument(
+        "--transport",
+        choices=("stdio", "streamable-http"),
+        default="stdio",
+        help="транспорт MCP (по умолчанию stdio)",
+    )
+    args = parser.parse_args()
+
+    if args.transport == "streamable-http":
+        mcp.run(transport="streamable-http", host="127.0.0.1", port=8000)
+    else:
+        mcp.run()
