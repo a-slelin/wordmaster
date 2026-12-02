@@ -7,6 +7,7 @@ import re
 import sys
 import time
 from pathlib import Path
+from functools import cache
 
 import numpy as np
 from dotenv import load_dotenv
@@ -24,7 +25,11 @@ EMBED_BASE_URL = os.getenv("EMBED_BASE_URL", "http://localhost:11434/v1")
 EMBED_API_KEY = os.getenv("EMBED_API_KEY", "ollama")
 EMBED_MODEL = os.getenv("EMBED_MODEL", "bge-m3")
 
-embed_client = OpenAI(base_url=EMBED_BASE_URL, api_key=EMBED_API_KEY)
+
+@cache
+def get_embed_client() -> OpenAI:
+    """Создаёт клиент при первом запросе эмбеддингов и переиспользует его."""
+    return OpenAI(base_url=EMBED_BASE_URL, api_key=EMBED_API_KEY)
 
 
 # ======================= ШАГ 1: ЭМБЕДДИНГ И КОСИНУС =======================
@@ -33,7 +38,7 @@ def embed(texts: list[str]) -> list[list[float]]:
     """Эмбеддинги для списка текстов ОДНИМ запросом. Порядок векторов = порядок texts."""
     if not texts:
         return []
-    response = embed_client.embeddings.create(model=EMBED_MODEL, input=texts)
+    response = get_embed_client().embeddings.create(model=EMBED_MODEL, input=texts)
     data = sorted(response.data, key=lambda d: d.index)  # на всякий случай восстанавливаем порядок
     return [d.embedding for d in data]
 

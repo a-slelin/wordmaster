@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "docs": {
+      "type": "local",
+      "command": [
+        "{env:WORDMASTER_PYTHON}",
+        "{env:WORDMASTER_DOCS_SERVER}"
+      ],
+      "environment": {
+        "PYTHONUTF8": "1"
+      },
+      "enabled": true
+    }
+  },
+  "permission": {
+    "docs_add_note": "ask"
+  }
+}

@@ -309,3 +309,25 @@ wordmaster/
 - Лидерборд самых популярных публичных колод.
 - Мобильная версия / PWA.
 - Озвучка слов (TTS) при тренировке.
+
+## Подключение документации к OpenCode
+
+Проверено в Windows PowerShell 5.1 с OpenCode 1.19.6. Если окружение проекта ещё не создано, выполните из корня репозитория:
+
+```powershell
+py -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r .\agent\requirements.txt
+```
+
+В каждом новом окне PowerShell задайте пути и запустите OpenCode из корня проекта:
+
+```powershell
+$env:WORDMASTER_PYTHON = (Resolve-Path .\.venv\Scripts\python.exe).Path.Replace('\', '/')
+$env:WORDMASTER_DOCS_SERVER = (Resolve-Path .\agent\docs_server.py).Path.Replace('\', '/')
+opencode mcp list
+opencode
+```
+
+[opencode.json](opencode.json) регистрирует локальный сервер `docs` для OpenCode 1.x. Первая переменная указывает на Python с установленным SDK MCP, вторая — на программу сервера. Прямые слеши в абсолютных путях сохраняют корректность JSON после подстановки переменных. В списке MCP должен появиться подключённый сервер `docs`.
+
+Для проверки попросите модель вызвать `docs_search_docs` по запросу «защита от перебора» и указать источник. При вызове `docs_add_note` OpenCode запрашивает разрешение по правилу `"docs_add_note": "ask"`. [Проверка с реальными вызовами](agent/LAB5.md#шаг-4-подключение-к-opencode)
